@@ -1,0 +1,43 @@
+# ── Secrets — NEVER commit these ─────────────────────────────────
+.env
+token.json
+credentials.json
+*.json.bak
+
+# ── Vector Store (local, can be large) ───────────────────────────
+chroma_db/
+
+# ── Generated Reports ─────────────────────────────────────────────
+reports/
+*.xlsx
+
+# ── CV (personal data) ────────────────────────────────────────────
+cv_data/prasad_cv.pdf
+cv_data/prasad_cv.txt
+
+# ── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+aijh/
+.Python
+
+# ── Logs ──────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── IDE ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

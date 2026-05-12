@@ -1,0 +1,155 @@
+name: PersonaJob AI — Daily Job Alert
+
+on:
+  schedule:
+    # Run every day at 02:30 UTC = 08:00 AM IST
+    - cron: '30 2 * * *'
+
+  # Allow manual trigger from GitHub Actions UI
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (fetch + match, skip email + memory update)'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+      skip_fetch:
+        description: 'Skip API fetch (use demo jobs — for testing matcher only)'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+      hitl_mode:
+        description: 'HITL Governor: create Gmail DRAFT instead of auto-sending'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+jobs:
+  run-pipeline:
+    name: Run PersonaJob AI Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      # ── 1. Checkout ───────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Python setup ───────────────────────────────────────
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      # ── 3. Install dependencies ───────────────────────────────
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # ── 4. Restore ChromaDB cache (CV knowledge base) ─────────
+      # The CV embedding only needs to run once. We cache chroma_db/
+      # between runs so we don't re-embed the CV every day.
+      - name: Restore ChromaDB cache
+        id: cache-chroma
+        uses: actions/cache@v4
+        with:
+          path: chroma_db/
+          key: chroma-db-${{ hashFiles('cv_data/**') }}
+          restore-keys: chroma-db-
+
+      # ── 5. Embed CV (only if cache is cold / CV changed) ──────
+      - name: Embed CV into ChromaDB (if needed)
+        if: steps.cache-chroma.outputs.cache-hit != 'true'
+        env:
+          GROQ_API_KEY:  ${{ secrets.GROQ_API_KEY }}
+          # Pydantic settings requires all fields; pass dummy values for unused ones
+          ADZUNA_APP_ID:    dummy
+          ADZUNA_API_KEY:   dummy
+          JSEARCH_API_KEY:  dummy
+          RECIPIENT_EMAIL:  dummy@dummy.com
+          SENDER_EMAIL:     dummy@dummy.com
+        run: |
+          echo "ChromaDB cache is cold — embedding CV now..."
+          python src/cv_embedder.py
+          echo "CV embedding complete."
+
+      # ── 6. Write Gmail token from Base64 secret ───────────────
+      # The token.json is stored as Base64 in GMAIL_TOKEN_B64 secret.
+      # We don't write it to disk (keeps it out of repo); the code reads
+      # it directly from the env var via settings.gmail_token_b64.
+      - name: Verify Gmail token secret exists
+        run: |
+          if [ -z "$GMAIL_TOKEN_B64" ]; then
+            echo "WARNING: GMAIL_TOKEN_B64 secret is not set — email step will fail"
+          else
+            echo "Gmail token secret detected (length=${#GMAIL_TOKEN_B64})"
+          fi
+        env:
+          GMAIL_TOKEN_B64: ${{ secrets.GMAIL_TOKEN_B64 }}
+
+      # ── 7. Run the full pipeline ──────────────────────────────
+      - name: Run PersonaJob AI pipeline
+        env:
+          GROQ_API_KEY:   ${{ secrets.GROQ_API_KEY }}
+          ADZUNA_APP_ID:    ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_API_KEY:   ${{ secrets.ADZUNA_API_KEY }}
+          JSEARCH_API_KEY:  ${{ secrets.JSEARCH_API_KEY }}
+          RECIPIENT_EMAIL:  ${{ secrets.RECIPIENT_EMAIL }}
+          SENDER_EMAIL:     ${{ secrets.SENDER_EMAIL }}
+          GMAIL_TOKEN_B64:  ${{ secrets.GMAIL_TOKEN_B64 }}
+          MATCH_THRESHOLD:  '70'
+        run: |
+          DRY_RUN_FLAG=""
+          SKIP_FETCH_FLAG=""
+          HITL_FLAG=""
+
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_RUN_FLAG="--dry-run"
+            echo "Mode: DRY RUN"
+          fi
+
+          if [ "${{ github.event.inputs.skip_fetch }}" = "true" ]; then
+            SKIP_FETCH_FLAG="--skip-fetch"
+            echo "Mode: SKIP FETCH (demo jobs)"
+          fi
+
+          if [ "${{ github.event.inputs.hitl_mode }}" = "true" ]; then
+            HITL_FLAG="--hitl"
+            echo "Mode: HITL (Gmail draft)"
+          fi
+
+          python src/main.py $DRY_RUN_FLAG $SKIP_FETCH_FLAG $HITL_FLAG
+
+      # ── 8. Upload Excel report as GitHub artifact ─────────────
+      - name: Upload Excel report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: personajob-report-${{ github.run_id }}
+          path: reports/*.xlsx
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # ── 9. Upload logs as artifact ────────────────────────────
+      - name: Upload pipeline logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: personajob-logs-${{ github.run_id }}
+          path: logs/*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # ── 10. Pipeline status notification ─────────────────────
+      - name: Pipeline complete
+        if: success()
+        run: echo "PersonaJob AI pipeline completed successfully at $(date)"
+
+      - name: Pipeline failed
+        if: failure()
+        run: |
+          echo "PersonaJob AI pipeline FAILED. Check logs above."
+          exit 1

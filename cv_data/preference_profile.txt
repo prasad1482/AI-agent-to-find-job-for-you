@@ -1,0 +1,173 @@
+CANDIDATE PREFERENCE PROFILE
+PersonaJob AI — Knowledge Base Document
+Last Updated: May 2026
+========================================
+
+FULL NAME: Duggirala Jnana Satya Prasad
+CURRENT STATUS: B.Tech CSE Final Year Student, Lovely Professional University
+GITHUB: github.com/prasad1482
+TARGET GRADUATION: 2026
+
+========================================
+TARGET ROLES (in priority order)
+========================================
+1. AI/ML Engineer
+2. LLM Engineer / GenAI Engineer
+3. RAG Engineer
+4. Machine Learning Engineer
+5. NLP Engineer
+6. AI Research Engineer
+7. MLOps Engineer (secondary)
+8. Data Scientist (AI-focused, secondary)
+
+NOTE: I am NOT looking for pure data analyst, BI developer, or frontend roles.
+
+========================================
+SALARY EXPECTATIONS
+========================================
+MINIMUM ACCEPTABLE: 8 LPA (Indian market)
+TARGET SALARY: 12 LPA
+IDEAL RANGE: 12 LPA – 20 LPA
+CURRENCY: INR
+BASIS: Annual CTC
+
+========================================
+PREFERRED LOCATIONS
+========================================
+TOP PRIORITY: Remote (fully remote preferred)
+HIGH PRIORITY: Bangalore (Bengaluru)
+HIGH PRIORITY: Hyderabad
+ACCEPTABLE: Pune, Mumbai, Chennai, Delhi/NCR, Noida, Gurgaon
+ACCEPTABLE: Hybrid (min 3 days remote)
+NOT PREFERRED: Onsite only in Tier-2 cities
+
+========================================
+CORE TECH STACK (MUST-HAVE match signals)
+========================================
+LANGUAGES:
+- Python (primary, 3+ years)
+- SQL (intermediate)
+- JavaScript (basic)
+
+LLM / GenAI FRAMEWORKS:
+- LangChain (proficient)
+- LangGraph (familiar)
+- Google Gemini API (proficient — Gemini 2.0 Flash, Gemini Embeddings)
+- OpenAI API (familiar — GPT-4, GPT-3.5)
+- Groq API (familiar)
+- Hugging Face Transformers (intermediate)
+- Ollama (local LLM deployment)
+
+RAG STACK:
+- ChromaDB (proficient)
+- FAISS (familiar)
+- Retrieval-Augmented Generation architecture
+- Semantic chunking, embedding pipelines
+- Cosine similarity, hybrid search
+
+ML / DEEP LEARNING:
+- PyTorch (intermediate)
+- TensorFlow/Keras (basic)
+- Scikit-learn (proficient)
+- pandas, numpy (proficient)
+
+DEPLOYMENT / BACKEND:
+- FastAPI (proficient)
+- Docker (basic)
+- GitHub Actions (CI/CD)
+- Pydantic
+
+DATABASES:
+- PostgreSQL / Supabase (familiar)
+- ChromaDB (vector DB)
+- SQLite (basic)
+
+OTHER TOOLS:
+- Git / GitHub
+- REST APIs
+- Jupyter Notebooks
+- VS Code
+
+========================================
+TARGET COMPANY TYPES
+========================================
+HIGHLY PREFERRED (AI-first product companies):
+- Sarvam AI
+- Krutrim
+- Fractal Analytics
+- Sigmoid
+- Sprinklr
+- Hasura
+- Yellow.ai
+- Haptik
+- Observe.AI
+- Uniphore
+- MathWorks (AI division)
+- Zoho AI Labs
+- Freshworks AI
+
+PREFERRED (product companies with strong AI teams):
+- Flipkart (AI/ML team)
+- Swiggy (ML team)
+- Zomato (AI team)
+- CRED (ML team)
+- Razorpay (ML team)
+- PhonePe (data/ML)
+- Meesho (ML team)
+- Nykaa (AI team)
+
+OPEN TO:
+- Well-funded AI startups (Series A+)
+- MNCs with dedicated AI research labs (Google, Microsoft, Amazon, Meta India)
+- EdTech AI companies (BYJU's AI, Vedantu, Unacademy AI)
+
+NOT PREFERRED:
+- Pure IT services/BPO companies (TCS, Infosys, Wipro in non-AI roles)
+- Companies with no AI product roadmap
+
+========================================
+MUST-HAVE JOB REQUIREMENTS
+========================================
+- Role must be explicitly AI/ML/LLM/NLP/GenAI focused
+- Company must be using LLMs or building AI products
+- Not a pure data entry or analytics role
+- Fresher/Junior/Entry-level positions acceptable
+- 0-2 years experience required roles are ideal
+
+========================================
+NICE-TO-HAVE (boost match score)
+========================================
+- Mentions: RAG, LangChain, ChromaDB, vector database
+- Mentions: Gemini, OpenAI, Claude, LLM APIs
+- Mentions: FastAPI, Python backend
+- Role involves building AI agents or autonomous systems
+- Mentions: agentic workflows, multi-agent systems
+- Research component or publications encouraged
+- Startup environment (fast-paced, ownership culture)
+- Equity/ESOP offered
+
+========================================
+SKILLS TO UPSKILL (near-miss tracking)
+========================================
+- Kubernetes / Helm (appearing in senior ML roles)
+- AWS SageMaker (cloud ML deployment)
+- MLflow / Weights & Biases (experiment tracking)
+- Apache Kafka (streaming ML pipelines)
+- Spark / PySpark (large-scale data)
+- Reinforcement Learning from Human Feedback (RLHF)
+
+========================================
+CAREER CONTEXT
+========================================
+I am a final-year B.Tech CSE student actively seeking my first full-time AI/ML role
+post-graduation in 2026. I have built multiple production-grade AI projects including:
+- RAG-powered job alert system (PersonaJob AI)
+- AI interviewer platform (voice + LLM evaluation)
+- Semantic flashcard engine for EdTech
+- Multi-agent agentic workflow systems
+
+I am a self-taught practitioner who has shipped real AI products, not just coursework.
+I demonstrate initiative, ownership, and the ability to work with cutting-edge LLM APIs.
+
+OPEN TO: Full-time, Contract (6+ months), Remote Freelance (AI projects)
+NOT OPEN TO: Unpaid internships, non-tech roles, pure data entry
