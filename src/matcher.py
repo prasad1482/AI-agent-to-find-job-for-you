@@ -226,9 +226,28 @@ class MatchingEngine:
             log.error(f"Retrieval error for {job.title}: {e}")
             return MatchResult(job=job, match_score=0, reasons=[str(e)], missing_skills=[])
 
+        # ── Step A.1: Similarity Pre-Filter ──────────────────────────
+        # WHY: Save Groq tokens. If top similarity is < 0.35, it's highly
+        # unlikely to be a good match. Skip the expensive LLM call.
+        top_sim = chunks[0]["similarity"] if chunks else 0
+        if top_sim < 0.35:
+            log.info(f"  SKIPPED — Low similarity ({top_sim:.2f})")
+            return MatchResult(
+                job=job, match_score=0,
+                reasons=[f"Low semantic similarity ({top_sim:.2f})"],
+                missing_skills=[],
+                retrieved_chunks=[c["text"][:100] for c in chunks],
+            )
+
         try:
             scored = self._ranker.score(job, chunks)
         except Exception as e:
+            err_msg = str(e).lower()
+            # If we hit the DAILY token limit, re-raise so match_all can stop the loop
+            if "rate limit" in err_msg and "tokens per day" in err_msg:
+                log.critical("GROQ DAILY TOKEN LIMIT REACHED (TPD). Stopping pipeline.")
+                raise e
+            
             log.error(f"Scoring error for {job.title}: {e}")
             return MatchResult(
                 job=job, match_score=0, reasons=[str(e)], missing_skills=[],
@@ -252,9 +271,17 @@ class MatchingEngine:
 
         for i, job in enumerate(jobs, 1):
             log.info(f"[{i}/{len(jobs)}] {job.title} @ {job.company}")
-            r = self.match_one(job)
-            (accepted if r.accepted else rejected).append(r)
-            log.info(f"  {'ACCEPTED' if r.accepted else 'REJECTED'} — {r.match_score}%")
+            try:
+                r = self.match_one(job)
+                (accepted if r.accepted else rejected).append(r)
+                log.info(f"  {'ACCEPTED' if r.accepted else 'REJECTED'} — {r.match_score}%")
+            except Exception as e:
+                if "tokens per day" in str(e).lower():
+                    log.warning(f"Aborting match loop at job {i} due to daily rate limit.")
+                    break
+                # For other errors, just skip this job
+                log.error(f"Failed to match job {i}: {e}")
+                continue
 
         accepted.sort(key=lambda r: r.match_score, reverse=True)
         log.info(f"Done: {len(accepted)} accepted, {len(rejected)} rejected")
